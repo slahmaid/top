@@ -1,0 +1,282 @@
+/* Pricing stack + animated connector lines */
+
+.connector-section {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  --strokeDashoffset: 0;
+  padding: 4vh 0 10vh;
+}
+
+.connector-section .connector-main {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  height: 1650px;
+  margin: 0 auto;
+  visibility: hidden;
+  overscroll-behavior: none;
+}
+
+.connector-section .pricing-stack {
+  display: block;
+  width: 300px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+@media (width >= 576px) {
+  .connector-section .pricing-stack {
+    transform: translateX(calc(-50% + 4vw));
+  }
+}
+
+.connector-section .pricing-card-wrap {
+  position: relative;
+  width: 300px;
+  margin: 25px 0;
+  border-radius: 20px;
+  overflow: clip;
+}
+
+@media (width >= 576px) {
+  .connector-section .pricing-card-wrap:nth-child(odd) {
+    transform: translateX(6vw);
+  }
+
+  .connector-section .pricing-card-wrap:nth-child(even) {
+    transform: translateX(-3vw);
+  }
+}
+
+.connector-section .pricing-card-wrap::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  border-radius: inherit;
+  background-color: rgba(42, 30, 24, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.connector-section .pricing-card-wrap::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  content: "";
+  border-radius: 20px;
+  background-image: url('data:image/svg+xml,<svg width="300" height="450" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cl2" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate(45)"><stop offset="20%" stop-color="%23f0d4b8"/><stop offset="45%" stop-color="%23e8c9a8"/><stop offset="65%" stop-color="%23c9784a"/><stop offset="85%" stop-color="%23a65d32"/></linearGradient></defs><path fill="url(%23cl2)" stroke="none" d="M 20,0C 9,0 0,9 0,20v 410c 0,11 9,20 20,20h 130 130c 11,0 20,-9 20,-20V 20C 300,9 291,0 280,0Zm 1,1h 161l 95,2c 12,1 19,10 19,20L 299,175v 254c 0,11 -9,20 -20,20H 118l -95,-3c -10,0 -20,-8 -20,-20L 1,275V 22C 1,11 10,1 21,1Z" /></svg>');
+  filter: blur(1px) saturate(1.1) brightness(1.15);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.connector-section .pricing-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 450px;
+  padding: 2rem 1.75rem 1.75rem;
+  border-radius: 20px;
+  border: 1px solid rgba(232, 201, 168, 0.15);
+  color: #f8f4f0;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.connector-section .pricing-card--standard {
+  background:
+    radial-gradient(closest-corner, rgba(232, 201, 168, 0.14) 10%, rgba(61, 42, 28, 0.92) 90%),
+    linear-gradient(160deg, rgba(232, 201, 168, 0.12) 0%, transparent 45%);
+}
+
+.connector-section .pricing-card--pro {
+  background:
+    radial-gradient(closest-corner, rgba(201, 120, 74, 0.2) 10%, rgba(42, 30, 24, 0.94) 90%),
+    linear-gradient(160deg, rgba(201, 120, 74, 0.18) 0%, transparent 50%);
+  border-color: rgba(201, 120, 74, 0.45);
+  box-shadow: 0 24px 60px -20px rgba(201, 120, 74, 0.35);
+}
+
+.connector-section .pricing-card--premium {
+  background:
+    radial-gradient(closest-corner, rgba(74, 46, 31, 0.3) 10%, rgba(26, 20, 16, 0.95) 90%),
+    linear-gradient(160deg, rgba(139, 69, 19, 0.2) 0%, transparent 50%);
+}
+
+.connector-section .pricing-card__badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1a1410;
+  background: #e8c9a8;
+  border-radius: 999px;
+}
+
+.connector-section .pricing-card__tier {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #e8c9a8;
+}
+
+.connector-section .pricing-card__price {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
+.connector-section .pricing-card__currency {
+  font-size: 0.55em;
+  vertical-align: super;
+  margin-right: 0.1em;
+  color: #c9784a;
+}
+
+.connector-section .pricing-card__note {
+  margin: 0.5rem 0 1.25rem;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.connector-section .pricing-card__features {
+  list-style: none;
+  margin: 0 0 auto;
+  padding: 0;
+  flex: 1;
+}
+
+.connector-section .pricing-card__features li {
+  position: relative;
+  padding-left: 1.35rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: rgba(248, 244, 240, 0.92);
+}
+
+.connector-section .pricing-card__features li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #c9784a;
+  box-shadow: 0 0 8px rgba(201, 120, 74, 0.6);
+}
+
+.connector-section .pricing-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 168, 0.45);
+  background: transparent;
+  color: #f8f4f0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.connector-section .pricing-card__cta:hover {
+  background: rgba(232, 201, 168, 0.12);
+  border-color: #e8c9a8;
+}
+
+.connector-section .pricing-card__cta--primary {
+  background: #c9784a;
+  border-color: #c9784a;
+  color: #1a1410;
+}
+
+.connector-section .pricing-card__cta--primary:hover {
+  background: #e8c9a8;
+  border-color: #e8c9a8;
+  color: #1a1410;
+}
+
+.connector-section #connectorSvgPaths {
+  position: absolute;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: 740px;
+  max-width: 100%;
+  height: 1650px;
+  overflow-x: clip;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+@media (width >= 576px) {
+  .connector-section #connectorSvgPaths {
+    transform: translateX(calc(-50% + 6vw));
+  }
+}
+
+.connector-section #connectorSvgPaths use {
+  fill: none;
+  stroke: url(#cl1);
+  stroke-linecap: round;
+  stroke-width: var(--dot);
+  stroke-dashoffset: var(--strokeDashoffset);
+  filter: drop-shadow(0 0 6px rgba(201, 120, 74, 0.45));
+}
+
+.connector-section #connectorSvgPaths use[href="#linePath01"] {
+  --dot: 20px;
+  --gap: 50px;
+  stroke-dasharray: var(--dot) var(--gap) 120px var(--gap) var(--dot) var(--gap) 300px var(--gap) var(--dot) var(--gap) 150px var(--gap) var(--dot) 20000px;
+}
+
+.connector-section #connectorSvgPaths use[href="#linePath02"] {
+  --dot: 34px;
+  --gap: 60px;
+  stroke-dasharray: var(--dot) var(--gap) 120px var(--gap) var(--dot) var(--gap) 300px var(--gap) var(--dot) var(--gap) 150px var(--gap) var(--dot) 20000px;
+}
+
+.connector-section #connectorSvgPaths use[href="#linePath03"] {
+  --dot: 25px;
+  --gap: 40px;
+  stroke-dasharray: var(--dot) var(--gap) 120px var(--gap) var(--dot) var(--gap) 250px var(--gap) var(--dot) var(--gap) 150px var(--gap) var(--dot) 20000px;
+}
+
+@media (max-width: 575px) {
+  .connector-section .connector-main {
+    height: 1500px;
+  }
+
+  .connector-section .pricing-stack,
+  .connector-section .pricing-card-wrap,
+  .connector-section .pricing-card {
+    width: min(300px, 92vw);
+  }
+
+  .connector-section .pricing-card-wrap:nth-child(odd),
+  .connector-section .pricing-card-wrap:nth-child(even) {
+    transform: none;
+  }
+}

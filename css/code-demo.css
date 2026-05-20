@@ -1,0 +1,102 @@
+.code-demo-section {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 5vw 10vh;
+
+  --red-1: #e85d4a;
+  --citrus-1: #e8c9a8;
+  --orange-1: #c9784a;
+  --orange-6: #1a1410;
+  --corail-1: #f8f4f0;
+}
+
+.code-demo-section .container {
+  position: relative;
+  width: 100%;
+  max-width: 66ch;
+  padding: 1rem 2rem;
+  background: var(--orange-6);
+  color: var(--corail-1);
+  border-radius: 1rem;
+  border: 1px solid rgba(201, 120, 74, 0.25);
+  box-shadow: 0 20px 60px -24px rgba(0, 0, 0, 0.5);
+  will-change: height;
+}
+
+.code-demo-section pre {
+  margin: 0;
+  font-family: "Courier New", Courier, ui-monospace, monospace;
+  font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.code-demo-section code {
+  font-family: inherit;
+}
+
+.code-demo-section .fn {
+  color: var(--red-1);
+}
+
+.code-demo-section .str {
+  color: var(--citrus-1);
+}
+
+.code-demo-section .var {
+  color: var(--orange-1);
+}
+
+.code-demo-section .kw {
+  color: var(--citrus-1);
+  font-weight: 600;
+}
+
+.code-demo-section .op {
+  color: var(--corail-1);
+  opacity: 0.85;
+}
+
+.code-demo-section .container .waapi,
+.code-demo-section .container.show-animejs .animejs {
+  position: relative;
+  top: 0;
+  left: 0;
+}
+
+.code-demo-section .container .animejs,
+.code-demo-section .container.show-animejs .waapi {
+  position: absolute;
+  top: 1rem;
+  left: 2rem;
+  right: 2rem;
+}
+
+.code-demo-section .container .waapi span,
+.code-demo-section .container.show-animejs .animejs span {
+  display: inline-block;
+}
+
+.code-demo-section .container .animejs span,
+.code-demo-section .container.show-animejs .waapi span {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .code-demo-section {
+    padding: 0 4vw 8vh;
+  }
+
+  .code-demo-section .container {
+    padding: 0.75rem 1rem;
+  }
+
+  .code-demo-section .container .animejs,
+  .code-demo-section .container.show-animejs .waapi {
+    left: 1rem;
+    right: 1rem;
+  }
+}

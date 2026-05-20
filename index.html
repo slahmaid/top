@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chlah — Website Designer</title>
+  <meta name="description" content="Portfolio of Chlah, a website designer crafting modern, motion-rich digital experiences.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@200..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/background.css">
+  <link rel="stylesheet" href="css/norris.css">
+  <link rel="stylesheet" href="css/comparison.css">
+  <link rel="stylesheet" href="css/code-demo.css">
+  <link rel="stylesheet" href="css/gallery-cards.css">
+  <link rel="stylesheet" href="css/connector.css">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <canvas id="canvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <script type="x-shader/x-fragment" id="shader-source">#version 300 es
+/*********
+* made by Matthias Hurrle (@atzedent)
+*/
+precision highp float;
+out vec4 O;
+uniform float time;
+uniform vec2 resolution;
+uniform vec2 move;
+uniform vec2 wheel;
+#define FC gl_FragCoord.xy
+#define R resolution
+#define T (25.+time)
+#define S smoothstep
+#define N normalize
+#define MN min(R.x,R.y)
+#define rnd(p) fract(sin(dot(p,vec2(12.9898,78.233)))*345678.)
+#define rot(a) mat2(cos((a)-vec4(0,11,33,0)))
+float box(vec3 p, vec3 s, float r) {
+	p=abs(p)-s+r;
+	return length(max(p,.0))+min(.0,max(max(p.x,p.y),p.z))-r;
+}
+float map(vec3 p) {
+	vec3 q=cos(p*1.8+5e2);
+	float s=sign(p.y);
+	p.y=abs(p.y)-2.5;
+	vec2 id=floor(p.xz-s);
+	if (mod(id.y,2.)==.0) {
+		p.x-=T*.5;
+		id.x=floor(p.x-s);
+	} 
+	float f=1.-dot(abs(fract(p*42.)-.5)-.25,vec3(1))*.5;
+	p.xz=fract(p.xz-s)-.5;
+	return box(p,vec3(.1+.3*rnd(id),2.-.6*rnd(id),.2),f*f*.0125)-1e-3*f;
+}
+vec3 norm(vec3 p) {
+	float h=1e-3; vec2 k=vec2(-1,1);
+	return N(
+		k.xyy*map(p+k.xyy*h)+
+		k.yxy*map(p+k.yxy*h)+
+		k.yyx*map(p+k.yyx*h)+
+		k.xxx*map(p+k.xxx*h)
+	);
+}
+bool march(inout vec3 p, vec3 rd, out float dd) {
+	for (int i; i++<400;) {
+		float d=map(p);
+		if (abs(d)<1e-3) return true;
+		if (dd>15.) return false;
+		p+=rd*d*.5;
+		dd+=d*.5;
+	}
+}
+float occ(vec3 p, vec3 n, float d) {
+	return clamp(map(p+n*d)/d,.0,1.);
+}
+vec3 dir(vec2 uv, vec3 p, vec3 t, float z) {
+	vec3 up=vec3(0,1,0),
+	f=N(t-p),
+	r=N(cross(up,f)),
+	u=N(cross(f,r));
+	return mat3(r,u,f)*N(vec3(uv,z));
+}
+void cam(inout vec3 p) {
+	p.xz*=rot(.2-move.x/MN+.2*T*.01);
+}
+vec3 render(vec2 uv) {
+	vec3 col=vec3(0),
+	p=vec3(0,-.3,-23.5-wheel.y/MN-1e2*sin(T*5e-3));
+	cam(p);
+	vec3 rd=dir(uv,p,vec3(0,5.5,0),1.2), lp=p;
+	lp.z+=.5;
+	float dd;
+	if (march(p,rd,dd)) {
+		vec3 n=norm(p), l=N(lp-p);
+		float dif=clamp(dot(l,n),.0,1.),
+		spe=pow(clamp(dot(N(lp-rd),n),.0,1.),21.),
+		ao=occ(p,n,.5)*.8*occ(p,n,1.),
+		ld=distance(lp,p), atten=1./(1.+ld*.25+ld*ld*.125);
+		vec3 mat=vec3(4,1.6,.6);
+		col+=.08+dif*mat*ao*atten;
+		col+=spe*atten;
+	}
+	col=mix(vec3(0),col,exp(-125e-5*dd*dd*dd));
+	col=tanh(col*col);
+	col=sqrt(col);
+	col=mix(vec3(0),col,min(time*.3,1.));
+	vec2 c=FC/R;
+	c*=1.-c.yx;
+	float vig=c.x*c.y*25.;
+	vig=pow(vig,.5);
+	col*=vig;
+	return col;
+}
+void main() {
+	vec2 uv=(FC-.5*R)/MN;
+	vec3 col=render(uv);
+  O=vec4(col,1);
+}</script>
+
+  <nav class="nav" aria-label="Chlah portfolio">
+    <a class="nav__logo" href="#" aria-label="Chlah — home">
+      <svg class="nav__logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" aria-hidden="true">
+        <path fill="#c9784a" stroke="none" d="M72.2 24.6c0 8.6-7 15.6-15.6 15.6S41 33.2 41 24.6 48 9 56.6 9s15.6 7 15.6 15.6m84.4-14.9c-8.6 0-15.6 7-15.6 15.6s7 15.6 15.6 15.6 15.6-7 15.6-15.6-7-15.6-15.6-15.6m99-1.7C247 8 240 15 240 23.6s7 15.6 15.6 15.6 15.6-7 15.6-15.6S264.2 8 255.6 8m99-2C346 6 339 13 339 21.6s7 15.6 15.6 15.6 15.6-7 15.6-15.6S363.2 6 354.6 6m100.3.7c-8.6 0-15.6 7-15.6 15.6s7 15.6 15.6 15.6 15.6-7 15.6-15.6-7-15.6-15.6-15.6m101 1.6c-8.6 0-15.6 7-15.6 15.6s7 15.6 15.6 15.6 15.6-7 15.6-15.6-7-15.6-15.6-15.6"/>
+        <path fill="none" stroke="#c9784a" stroke-linecap="round" stroke-width="10" d="M54 52.7C39.7 65 48.3 105 43.5 117.5s-16.2 13.5-29 14 M77.3 89.7C58 81.7 61.3 57 56.6 52c-29.7 2-28.7 30.7-21.7 42 M64.7 143.7c5.5-15 7.8-25.7-1.7-38.7s-9-17-9-17l1-35.1m65.3 75.4c12-1.7 27.3-5.7 28-10.3 2.7-16.7-9.7-58.7 2.7-62.7 0 0-3 28.3 6.7 41.7s13.3 28.3 1.7 47 M168.3 94.3c-14-12.3-9.7-37.3-12.7-42-12-1.7-27.7 19.7-11 43.7M254 50.4c.6 6.4-.8 13.5-.5 20.3.4 10 2.1 19.4 6.8 26.4 M237.7 130.3c14.3-8.3 28.3-13.6 17.3-22s-21.7-37.3-6.3-56 M253 144c3.3-16.3 15.6-19.6-.3-50s-.7-43-.7-43m88.3 93.3c4.7-12.3 13.3-32 9-48.7s-5.2-38 2.2-47.3 M347.3 134.7c7.7-9.7 15.7-18.3 8.3-31.7-4.8-8.8-2.5-29.7-1.4-43s-.2-11.8-.2-11.8 M358.7 95.3c-11-6-5.8-47.2-5.8-47.2m-1.9.9c-6 3.3-11.7 37.3-4.3 47m92.3-2c-1.6-6.9-4.9-15.7-2.7-25.7s11-20.3 15.3-20.7c9.3 1.3 2.7 17.3 7 26s11 16.3 14.3 18.3 M450 53c5 60-8.7 74.7-22.3 90 M468 144c-5.3-24.7-16.3-48-23.3-58 0 0-4.3-13 2.3-26.7m76.7 28C526.7 71 532 55 552 50c6.7 0 5.7 16.3 11 20.7s15.7 14.7 22.3 15 M578.7 143c-7.7-25.3-13.3-36.7-22.3-48s-1-41.3-1-41.3m-40.7 86.6c13.7-9.7 26.3-15.3 29-36s2-43.3 5-50"/>
+      </svg>
+    </a>
+  </nav>
+
+  <main>
+    <section class="hero" id="about" aria-label="Introduction">
+      <header class="hero__title">
+        <h1>Chlah<br>Website<br>Designer</h1>
+      </header>
+
+      <ul id="cards" class="hero__cards">
+        <li class="card">
+          <div class="card__content">
+            <span class="number">01</span>
+            <h2>UI &amp; Layout</h2>
+            <p>I shape clear page structure and responsive grids so every visit feels intentional—from the first scroll to the last click.</p>
+          </div>
+        </li>
+        <li class="card">
+          <div class="card__content">
+            <span class="number">02</span>
+            <h2>Visual Design</h2>
+            <p>Typography, color, and copper-toned systems tailored to your brand—polished interfaces that look as good as they work.</p>
+          </div>
+        </li>
+        <li class="card">
+          <div class="card__content">
+            <span class="number">03</span>
+            <h2>Motion</h2>
+            <p>Scroll-driven interactions and subtle animation that bring portfolio and product sites to life without slowing them down.</p>
+          </div>
+        </li>
+        <li class="card">
+          <div class="card__content">
+            <span class="number">04</span>
+            <h2>Launch Ready</h2>
+            <p>Fast, accessible builds tested across devices—so your site ships confident, maintainable, and ready for real users.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="comparison-section" id="work" aria-label="Selected project types">
+      <div class="ma-showcase">
+        <div class="ma ma-example ma-example--1">
+          <b>Brand Sites</b><br><br>
+          <small>Identity-led marketing sites with bold typography and a signature copper palette.</small>
+        </div>
+        <div class="ma ma-example ma-example--2">
+          <b>E-Commerce</b><br><br>
+          <small>Product storytelling, clear checkout paths, and interfaces built to convert.</small>
+        </div>
+        <div class="ma ma-example ma-example--3">
+          <b>Landing Pages</b><br><br>
+          <small>High-impact one-pagers for launches, waitlists, and campaign moments.</small>
+        </div>
+        <div class="ma ma-example ma-example--4">
+          <b>Dashboards</b><br><br>
+          <small>Clean UI for SaaS tools—dense data presented with calm, usable layouts.</small>
+        </div>
+        <div class="ma ma-example ma-example--5">
+          <b>Restaurants</b><br><br>
+          <small>Warm, appetizing sites with menus, reservations, and local character.</small>
+        </div>
+        <div class="ma ma-example ma-example--6">
+          <b>Portfolios</b><br><br>
+          <small>Showcase sites for creatives—gallery flows, case studies, and contact paths.</small>
+        </div>
+        <div class="ma ma-example ma-example--7">
+          <b>Startups</b><br><br>
+          <small>Fast-turn sites that help early teams look established from day one.</small>
+        </div>
+        <div class="ma ma-example ma-example--8">
+          <b>Agencies</b><br><br>
+          <small>Partner-ready builds that reflect your studio’s craft and process.</small>
+        </div>
+        <div class="ma ma-example ma-example--9">
+          <b>SaaS</b><br><br>
+          <small>Pricing, features, and docs woven into a cohesive product narrative.</small>
+        </div>
+        <div class="ma ma-example ma-example--10">
+          <b>Relaunches</b><br><br>
+          <small>Modern refreshes that keep what works and elevate what doesn’t.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-demo-section" aria-label="How Chlah builds motion on the web">
+      <div class="container" id="codeDemo">
+        <pre class="waapi"><code>/* Chlah — motion with WAAPI */
+
+document.querySelectorAll('.circle').forEach(($el, i) => {
+  el.animate({
+    translate: '100px',
+  }, {
+    duration: 1000,
+    delay: i * 100,
+    easing: 'ease-out',
+  }).finished.then(() => {
+    $el.style.translate = '100px';
+  })
+});</code></pre>
+
+        <pre class="animejs"><code>/* Chlah — motion with Anime.js */
+
+waapi.animate('.circle', {
+  translate: '100px',
+  duration: 1000,
+  delay: stagger(100),
+  ease: 'ease-out',
+});</code></pre>
+      </div>
+    </section>
+
+    <section class="gallery" id="gallery" aria-label="Portfolio gallery">
+      <header class="gallery__intro">
+        <h2 class="gallery__heading">Selected<br>Work</h2>
+      </header>
+
+      <ul id="gallery-cards" class="gallery__cards">
+        <li class="gallery-card">
+          <div class="gallery-card__content">
+            <img
+              src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80"
+              alt="Minimal brand website on a laptop"
+              loading="lazy"
+            />
+            <div class="gallery-card__overlay">
+              <span class="gallery-card__number">01</span>
+              <p class="gallery-card__title">Brand Studio</p>
+            </div>
+          </div>
+        </li>
+        <li class="gallery-card">
+          <div class="gallery-card__content">
+            <img
+              src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=80"
+              alt="E-commerce product layout on screen"
+              loading="lazy"
+            />
+            <div class="gallery-card__overlay">
+              <span class="gallery-card__number">02</span>
+              <p class="gallery-card__title">Commerce Flow</p>
+            </div>
+          </div>
+        </li>
+        <li class="gallery-card">
+          <div class="gallery-card__content">
+            <img
+              src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&q=80"
+              alt="Abstract copper-toned digital artwork"
+              loading="lazy"
+            />
+            <div class="gallery-card__overlay">
+              <span class="gallery-card__number">03</span>
+              <p class="gallery-card__title">Motion Study</p>
+            </div>
+          </div>
+        </li>
+        <li class="gallery-card">
+          <div class="gallery-card__content">
+            <img
+              src="https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?w=1200&q=80"
+              alt="Creative agency workspace with monitors"
+              loading="lazy"
+            />
+            <div class="gallery-card__overlay">
+              <span class="gallery-card__number">04</span>
+              <p class="gallery-card__title">Agency Relaunch</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="connector-section" id="pricing" aria-label="Pricing plans by Chlah">
+      <div class="connector-main">
+        <div class="pricing-stack">
+          <div class="pricing-card-wrap">
+            <article class="pricing-card pricing-card--standard">
+              <h3 class="pricing-card__tier">Standard</h3>
+              <p class="pricing-card__price"><span class="pricing-card__currency">$</span>1,200</p>
+              <p class="pricing-card__note">One-time project fee</p>
+              <ul class="pricing-card__features">
+                <li>Up to 5 custom pages</li>
+                <li>Mobile-first responsive design</li>
+                <li>2 rounds of revisions</li>
+              </ul>
+              <a href="#contact" class="pricing-card__cta">Get started</a>
+            </article>
+          </div>
+          <div class="pricing-card-wrap">
+            <article class="pricing-card pricing-card--pro">
+              <span class="pricing-card__badge">Most popular</span>
+              <h3 class="pricing-card__tier">Pro</h3>
+              <p class="pricing-card__price"><span class="pricing-card__currency">$</span>2,400</p>
+              <p class="pricing-card__note">One-time project fee</p>
+              <ul class="pricing-card__features">
+                <li>Up to 10 custom pages</li>
+                <li>Scroll-driven motion &amp; interactions</li>
+                <li>4 rounds of revisions</li>
+              </ul>
+              <a href="#contact" class="pricing-card__cta pricing-card__cta--primary">Choose Pro</a>
+            </article>
+          </div>
+          <div class="pricing-card-wrap">
+            <article class="pricing-card pricing-card--premium">
+              <h3 class="pricing-card__tier">Premium</h3>
+              <p class="pricing-card__price"><span class="pricing-card__currency">$</span>4,500</p>
+              <p class="pricing-card__note">One-time project fee</p>
+              <ul class="pricing-card__features">
+                <li>Full custom site + brand strategy</li>
+                <li>Advanced animation &amp; visual systems</li>
+                <li>Priority support &amp; launch handoff</li>
+              </ul>
+              <a href="#contact" class="pricing-card__cta">Let's talk</a>
+            </article>
+          </div>
+        </div>
+
+        <svg id="connectorSvgPaths" width="740" height="2000" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <use href="#linePath01" />
+          <use href="#linePath02" />
+          <use href="#linePath03" />
+        </svg>
+      </div>
+    </section>
+
+    <svg class="connector-defs" width="0" height="0" role="none" aria-hidden="true">
+      <defs>
+        <path id="linePath01" d="m 106,45h 375c 114,0 226,128 226,235v 236c 0,136 -122,222 -224,221l -182,-2c -89,1 -141,42 -142,158l -2,204c -1,117 37,173 134,173h 186c 110,-3 230,111 230,220v 242c 0,113 -125,225 -248,225H 105" />
+        <path id="linePath02" d="m 33,85h 444c 96,0 190,107 190,201v 224c 0,116 -98,188 -190,187l -192,-2c -92,0 -166,75 -166,168v 278c 0,94 74,169 166,169h 194c 92,0 188,94 188,188v 228c 0,94 -104,191 -214,191H 105" />
+        <path id="linePath03" d="m 155,127h 308c 94,0 162,86 162,177v 178c 0,109 -50,174 -166,173L 277,653C 158,653 77,762 77,849v 302c 0,118 107,196 180,197l 204,4c 92,0 164,67 164,160v 200c 0,91 -89,163 -188,163H 105" />
+        <path id="linePath04" d="m 283,173c 2,0 165,0 165,0C 544,175 577,238 577,330v 156c 0,94 -48,126 -140,125L 269,609C 167,602 29,702 29,851v 312c 0,111 101,235 242,235h 162c 109,1 144,49 144,136v 162c 0,73 -53,130 -118,130l -353,1" />
+        <path id="codepenIcon" fill="#FFFFFF" d="m 214,306 -57,37c -1,0 -2,2 -2,3v 40c 0,1 1,2 2,3l 57,40c 2,1 6,1 7,0l 58,-40c 1,0 2,-1 2,-3v -40c 0,-2 -2,-3 -2,-3l -57,-37c -4,-3 -8,0 -8,0zm -2,13 1,26 -24,16 -19,-14zm 10,0 43,28 -19,14 -24,-16zm -6,35 19,14 -19,14 -19,-14zm -52,3 14,9 -14,9zm 106,0v 19l -14,-9zm -84,15 24,16v 26l -42,-28zm 59,0 17,14 -42,28v -26z" />
+        <path id="htmlIcon" fill="#FFFFFF" d="m 94,318v 109h 16v -47h 12v 47h 16V 318h -16v 45h -12v -45zm 47,0v 18h 14v 92h 15v -92h 14v -18zm 45,0v 109h 15v -54l 7,41h 12l 5,-42v 55h 15V 318h -16l -11,72 -11,-72zm 62,0 1,109h 34v -19h -19v -91z" />
+        <path id="cssIcon" fill="#FFFFFF" d="m 94,398c 0,26 18,31 30,31 9,0 32,-3 31,-34h -19c 0,23 -22,21 -22,0v -43c 0,-25 22,-21 22,1h 18c 1,-32 -22,-35 -30,-35 -10,0 -30,3 -30,32zm 105,-1c 0,22 -23,18 -23,-2h -18c 0,0 1,33 30,33 9,0 30,-4 30,-31 0,-42 -39,-26 -39,-50 0,-16 22,-20 22,3h 18c -2,-21 -11,-31 -30,-31 -9,0 -28,0 -29,28 -1,40 39,23 39,50zm 62,0c 0,21 -22,22 -23,-2h -17c 0,0 0,33 30,33 18,0 30,-9 30,-31 0,-41 -39,-27 -39,-50 0,-15 22,-20 22,3h 18c -1,-22 -13,-31 -27,-31 -11,0 -32,1 -33,27 1,38 39,25 39,51z" />
+        <path id="jsIcon" fill="#FFFFFF" d="m 262,395c 0,20 -22,20 -22,-1h -18c 0,14 5,31 28,31 16,0 30,-9 30,-31 0,-41 -39,-26 -39,-49 0,-16 20,-19 20,3h 18c -1,-27 -14,-30 -27,-30 -19,-1 -29,8 -29,27 -2,38 39,24 39,50zm -67,-76v 74c 0,22 -22,20 -22,-1h -19c -1,26 15,34 30,34 27,0 30,-20 30,-30v -77z" />
+        <mask id="block"><path fill="#FFFFFF" d="M 0,0 H 300 V 450 H 0 Z" /></mask>
+        <mask id="codepenMask"><use href="#codepenIcon" /></mask>
+        <mask id="htmlMask"><use href="#htmlIcon" /></mask>
+        <mask id="cssMask"><use href="#cssIcon" /></mask>
+        <mask id="jsMask"><use href="#jsIcon" /></mask>
+        <mask id="codepenMask2"><use href="#codepenIcon" stroke="#FFFFFF" stroke-width="4" /></mask>
+        <mask id="htmlMask2"><use href="#htmlIcon" stroke="#FFFFFF" stroke-width="4" /></mask>
+        <mask id="cssMask2"><use href="#cssIcon" stroke="#FFFFFF" stroke-width="4" /></mask>
+        <mask id="jsMask2"><use href="#jsIcon" stroke="#FFFFFF" stroke-width="4" /></mask>
+        <linearGradient id="cl1" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f0d4b8"/>
+          <stop offset="25%" stop-color="#e8c9a8"/>
+          <stop offset="50%" stop-color="#c9784a"/>
+          <stop offset="75%" stop-color="#a65d32"/>
+          <stop offset="100%" stop-color="#8b4513"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <section class="social-footer" id="contact" aria-label="Contact Chlah">
+      <div class="social-footer__container">
+        <a href="https://www.behance.net/" class="norris" target="_blank" rel="noopener noreferrer">Behance</a>
+        <a href="https://dribbble.com/" class="norris" target="_blank" rel="noopener noreferrer">Dribbble</a>
+        <a href="https://www.instagram.com/" class="norris" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="mailto:hello@chlah.design" class="norris">Email</a>
+      </div>
+    </section>
+
+    <section class="hero__outro" aria-label="Closing">
+      <header>
+        <h1>Let's<br>Build<br>Together</h1>
+      </header>
+    </section>
+  </main>
+
+  <svg class="progress-circle" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="40" />
+  </svg>
+
+  <script src="js/background.js"></script>
+  <script src="js/norris.js"></script>
+  <script type="module" src="js/code-demo.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="js/nav-logo.js"></script>
+  <script src="js/connector.js"></script>
+</body>
+</html>

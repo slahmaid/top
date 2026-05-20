@@ -1,0 +1,83 @@
+/* Norris-style character hover animation (inspired by landonorris.com) */
+
+.social-footer {
+  position: relative;
+  z-index: 1;
+  padding: 12vh 0 8vh;
+}
+
+.social-footer__container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.15em;
+  font-family: "Stack Sans Headline", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+}
+
+.social-footer {
+  --c-primary: #dde1d2;
+  --c-secondary: #c9784a;
+  --font-size: clamp(2.5rem, 10vw, 6rem);
+  --animation-time: 25ms;
+}
+
+a.norris {
+  text-decoration: none;
+  line-height: var(--font-size);
+  font-size: var(--font-size);
+  overflow: hidden;
+}
+
+a.norris span {
+  position: relative;
+  color: transparent;
+}
+
+a.norris span::before,
+a.norris span::after {
+  position: absolute;
+  left: 0;
+  content: attr(data-char);
+  color: var(--c-primary);
+  transition: all ease-in-out calc(var(--animation-time) * 10);
+  transition-delay: calc(var(--index) * var(--animation-time));
+}
+
+a.norris span::before {
+  transform: translateY(0);
+}
+
+a.norris span::after {
+  transform: translateY(var(--font-size));
+}
+
+a.norris:hover {
+  cursor: pointer;
+}
+
+a.norris:hover span::before,
+a.norris:hover span::after {
+  color: var(--c-secondary);
+}
+
+a.norris:hover span::before {
+  transform: translateY(calc(-1 * var(--font-size)));
+  opacity: 0;
+}
+
+a.norris:hover span::after {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .social-footer {
+    padding: 8vh 1rem 6vh;
+  }
+}

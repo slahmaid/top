@@ -1,0 +1,260 @@
+/* Marching ants showcase — scoped to comparison section */
+
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,400..600;1,400..600&display=swap");
+
+.comparison-section {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 6vh 4vw 10vh;
+  background: transparent;
+}
+
+.comparison-section .ma-showcase {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  min-height: clamp(640px, 92vh, 920px);
+  margin: 0 auto;
+}
+
+.comparison-section .ma {
+  --_ma-color-a: #e8c9a8;
+  --_ma-color-b: #2a1a0f;
+  --_ma-speed: 250ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 4px;
+  --_ma-size-b: 4px;
+  --_ma-angle: 45deg;
+  --_ma-size: calc(var(--_ma-size-a) + var(--_ma-size-b));
+  --_ma-shift: calc(var(--_ma-size) / sin(var(--_ma-angle)));
+  position: relative;
+}
+
+.comparison-section .ma::before,
+.comparison-section .ma::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--_ma-border-width) * -1);
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    var(--_ma-angle),
+    var(--_ma-color-a) 0 var(--_ma-size-a),
+    var(--_ma-color-b) var(--_ma-size-a) var(--_ma-size)
+  );
+  background-size: var(--_ma-shift) 100%;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+}
+
+.comparison-section .ma::before {
+  padding: 0 var(--_ma-border-width) var(--_ma-border-width) 0;
+  animation: ma-animation-b var(--_ma-speed) var(--_ma-animation-timing-function) infinite;
+}
+
+.comparison-section .ma::after {
+  padding: var(--_ma-border-width) 0 0 var(--_ma-border-width);
+  animation: ma-animation-a var(--_ma-speed) var(--_ma-animation-timing-function) infinite;
+}
+
+.comparison-section .ma:hover::before,
+.comparison-section .ma:hover::after {
+  animation-play-state: paused;
+}
+
+@keyframes ma-animation-b {
+  to {
+    background-position: calc(var(--_ma-shift) * var(--_ma-animation-direction) * -1) 0;
+  }
+}
+
+@keyframes ma-animation-a {
+  to {
+    background-position: calc(var(--_ma-shift) * var(--_ma-animation-direction)) 0;
+  }
+}
+
+.comparison-section .ma-example {
+  position: absolute;
+  width: clamp(11rem, 26vw, 27rem);
+  aspect-ratio: 2 / 1;
+  padding: clamp(0.75rem, 2vw, 2rem);
+  font-family: "Roboto Mono", monospace;
+  font-size: clamp(0.7rem, 1.6vw, 1rem);
+  color: #f8f4f0;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.55);
+}
+
+.comparison-section .ma-example:hover {
+  z-index: 100;
+}
+
+.comparison-section .ma-example--1 {
+  top: 7%;
+  left: 5%;
+  background-color: #3d2a1c;
+  border-radius: 0;
+  --_ma-color-a: #e8c9a8;
+  --_ma-color-b: #2a1a0f;
+  --_ma-speed: 550ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 2px;
+  --_ma-size-a: 2px;
+  --_ma-size-b: 2px;
+}
+
+.comparison-section .ma-example--2 {
+  top: 11%;
+  right: 9%;
+  background-color: #2a1f18;
+  border-radius: 4px;
+  --_ma-color-a: rgba(201, 120, 74, 0.85);
+  --_ma-color-b: transparent;
+  --_ma-speed: 800ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: ease-in-out;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 16px;
+  --_ma-size-b: 3px;
+}
+
+.comparison-section .ma-example--3 {
+  top: 31%;
+  left: 16%;
+  background-color: #352518;
+  border-radius: 0.25rem;
+  --_ma-color-a: #f0d4b8;
+  --_ma-color-b: transparent;
+  --_ma-speed: 450ms;
+  --_ma-animation-direction: -1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 4px;
+  --_ma-size-b: 3px;
+}
+
+.comparison-section .ma-example--4 {
+  top: 39%;
+  right: 18%;
+  background-color: #4a2e1f;
+  border-radius: 0.25rem;
+  --_ma-color-a: #a65d32;
+  --_ma-color-b: #1a1410;
+  --_ma-speed: 400ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 6px;
+  --_ma-size-b: 9px;
+}
+
+.comparison-section .ma-example--5 {
+  bottom: 9%;
+  left: 9%;
+  background-color: #3a2818;
+  --_ma-color-a: #d4935a;
+  --_ma-color-b: #1a1410;
+  --_ma-speed: 999ms;
+  --_ma-animation-direction: -1;
+  --_ma-animation-timing-function: steps(6);
+  --_ma-border-width: 2px;
+  --_ma-size-a: 8px;
+  --_ma-size-b: 4px;
+}
+
+.comparison-section .ma-example--6 {
+  bottom: 11%;
+  right: 6%;
+  background-color: #2e2218;
+  border-radius: 0.2rem;
+  --_ma-color-a: #e8c9a8;
+  --_ma-color-b: #4a2e1f;
+  --_ma-speed: 750ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 5px;
+  --_ma-size-b: 2px;
+}
+
+.comparison-section .ma-example--7 {
+  top: 58%;
+  left: 37%;
+  background-color: #3d2e22;
+  border-radius: 0.5rem;
+  --_ma-color-a: #6b4423;
+  --_ma-color-b: #f0d4b8;
+  --_ma-speed: 300ms;
+  --_ma-animation-direction: -1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 2px;
+  --_ma-size-a: 4px;
+  --_ma-size-b: 4px;
+}
+
+.comparison-section .ma-example--8 {
+  top: 21%;
+  left: 43%;
+  background-color: #332419;
+  border-radius: 5px;
+  --_ma-color-a: #c9a088;
+  --_ma-color-b: transparent;
+  --_ma-speed: 400ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 4px;
+  --_ma-size-b: 8px;
+}
+
+.comparison-section .ma-example--9 {
+  bottom: 36%;
+  right: 31%;
+  background-color: #3a2820;
+  border-radius: 0.15rem;
+  --_ma-color-a: #c9784a;
+  --_ma-color-b: #2a1a0f;
+  --_ma-speed: 200ms;
+  --_ma-animation-direction: -1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 3px;
+  --_ma-size-b: 2px;
+}
+
+.comparison-section .ma-example--10 {
+  top: 38%;
+  left: 39%;
+  background-color: #2a1f18;
+  border-radius: 0;
+  --_ma-color-a: #c9784a;
+  --_ma-color-b: #1a1410;
+  --_ma-speed: 250ms;
+  --_ma-animation-direction: 1;
+  --_ma-animation-timing-function: linear;
+  --_ma-border-width: 1px;
+  --_ma-size-a: 4px;
+  --_ma-size-b: 4px;
+}
+
+@media (max-width: 768px) {
+  .comparison-section .ma-showcase {
+    min-height: 1100px;
+  }
+
+  .comparison-section .ma-example {
+    width: clamp(10rem, 42vw, 16rem);
+    font-size: 0.65rem;
+  }
+}

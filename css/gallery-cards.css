@@ -1,0 +1,133 @@
+/* Image stacking gallery — same scroll behavior as hero cards */
+
+.gallery {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 8vh;
+}
+
+.gallery__intro {
+  height: 50vh;
+  display: grid;
+  place-items: center;
+  padding: 0 5vw;
+}
+
+.gallery__heading {
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 0.85;
+  margin: 0;
+  color: #f8f4f0;
+  -webkit-text-stroke: 1px rgba(232, 201, 168, 0.4);
+}
+
+.gallery__cards {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, var(--card-height));
+  gap: var(--card-margin);
+  padding-bottom: calc(4 * var(--card-margin));
+  max-width: 90vw;
+}
+
+.gallery-card {
+  position: sticky;
+  top: 10vh;
+  height: var(--card-height);
+  padding-top: calc(var(--index) * var(--card-top-offset));
+  perspective: 1000px;
+}
+
+.gallery-card:nth-child(1) {
+  --index: 1;
+  --shadow-color: rgba(232, 201, 168, 0.75);
+}
+
+.gallery-card:nth-child(2) {
+  --index: 2;
+  --shadow-color: rgba(166, 93, 50, 0.75);
+}
+
+.gallery-card:nth-child(3) {
+  --index: 3;
+  --shadow-color: rgba(74, 46, 31, 0.8);
+}
+
+.gallery-card:nth-child(4) {
+  --index: 4;
+  --shadow-color: rgba(201, 160, 136, 0.75);
+}
+
+.gallery-card__content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 201, 168, 0.2);
+  background: #1a1410;
+  transform-origin: 50% 0%;
+  will-change: transform, filter;
+  transform-style: preserve-3d;
+  animation: scale-card linear forwards;
+  animation-timeline: view();
+  animation-range: exit-crossing 0% exit-crossing 100%;
+}
+
+.gallery-card__content img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-card__overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.75rem 2rem;
+  background: linear-gradient(
+    to top,
+    rgba(26, 20, 16, 0.92) 0%,
+    rgba(26, 20, 16, 0.55) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.gallery-card__number {
+  display: block;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(232, 201, 168, 0.45);
+  margin-bottom: 0.35rem;
+}
+
+.gallery-card__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f8f4f0;
+}
+
+@media (max-width: 768px) {
+  .gallery__intro {
+    height: 40vh;
+  }
+
+  .gallery-card__content {
+    border-radius: 28px;
+  }
+
+  .gallery-card__overlay {
+    padding: 1.25rem 1.25rem;
+  }
+}
