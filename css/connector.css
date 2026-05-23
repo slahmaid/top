@@ -139,9 +139,11 @@
 }
 
 .connector-section .pricing-card__currency {
-  font-size: 0.55em;
+  font-size: 0.35em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   vertical-align: super;
-  margin-right: 0.1em;
+  margin-left: 0.2em;
   color: #c9784a;
 }
 
